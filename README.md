@@ -31,6 +31,8 @@ npm run preview    # serve dist/ locally to check the build
 
 `dist/` runs from any static web server with no backend (`base: './'`, so it works from any path).
 
+Ports: Gun Hands uses Vite's default 5173. The other games on this machine use their own: Splat Attack 5174–5176, Saddle Shot 5177–5179 and Iron Swarm 5180–5182.
+
 ### Code checks
 
 ```bash
