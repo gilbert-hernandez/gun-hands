@@ -132,14 +132,14 @@ The session SHALL count every enemy killed by damage. Enemies removed by far-awa
 ### Requirement: Combat events
 The Game scene SHALL emit these events on its event emitter, with names available as shared constants:
 - `enemy-hit` when a bullet damages an enemy, with the enemy, its type, the damage, the HP left, and the hit position;
-- `enemy-killed` when an enemy dies from damage, with its type, its position, and the kill count so far;
+- `enemy-killed` when an enemy dies from damage, with its type, its position, the kill count so far, the points the kill was worth, and the score after it;
 - `player-hit` when the player takes damage, with the damage, the HP left, and max HP;
-- `player-died` once when the player dies, with the run stats (survival time in ms, kills, level).
+- `player-died` once when the player dies, with the run stats (survival time in ms, kills, level, score).
 A killing hit SHALL emit `enemy-hit` before `enemy-killed`. Recycled enemies SHALL NOT emit `enemy-killed`.
 
 #### Scenario: Kill events
-- **WHEN** a bullet kills a Runner at (300, 200)
-- **THEN** `enemy-hit` is emitted with type runner and HP left 0 or less, then `enemy-killed` is emitted with type runner, position (300, 200), and the new kill count
+- **WHEN** a bullet kills a Runner at (300, 200) before overtime
+- **THEN** `enemy-hit` is emitted with type runner and HP left 0 or less, then `enemy-killed` is emitted with type runner, position (300, 200), the new kill count, 10 points, and the new score
 
 #### Scenario: Player hit event
 - **WHEN** a Grunt deals contact damage to a player with 100 HP
@@ -147,7 +147,7 @@ A killing hit SHALL emit `enemy-hit` before `enemy-killed`. Recycled enemies SHA
 
 #### Scenario: Player died event
 - **WHEN** the player's HP reaches 0
-- **THEN** `player-died` is emitted once with the run stats that GameOver later receives
+- **THEN** `player-died` is emitted once with the run stats that GameOver later receives, and their score matches the score at the moment of death
 
 ### Requirement: Combat numbers from configuration
 Player max HP, invulnerability time, blink period, each enemy type's contact damage and knockback speed, knockback time, hit flash time, puff pool size, and the delay before GameOver SHALL come from configuration.
