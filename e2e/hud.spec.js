@@ -3,6 +3,8 @@ import { HUD } from '../src/config/hud.js';
 import { ENEMIES } from '../src/config/enemies.js';
 import { PLAYER } from '../src/config/player.js';
 import { POWERUPS } from '../src/config/powerups.js';
+import { SCORE } from '../src/config/score.js';
+import { survivalPoints } from '../src/score/rules.js';
 import { ignoreWindowBlur } from './support.js';
 
 // HUD (GH-10): the UI scene's HP bar, XP bar and level, mm:ss timer, kill count, and active
@@ -49,7 +51,17 @@ test.afterEach(() => {
 function hud(page) {
   return page.evaluate(() => {
     const u = window.__GAME__.scene.getScene('UI');
-    const objs = [u.hpFrame, u.hpFill, u.xpFrame, u.xpFill, u.hpText, u.levelText, u.timerText, u.killsText];
+    const objs = [
+      u.hpFrame,
+      u.hpFill,
+      u.xpFrame,
+      u.xpFill,
+      u.hpText,
+      u.levelText,
+      u.timerText,
+      u.killsText,
+      u.scoreText,
+    ];
     for (const s of u.slots) objs.push(s.icon, s.text);
     return {
       hp: u.hpText.text,
@@ -60,6 +72,13 @@ function hud(page) {
       levelScale: u.levelText.scaleX,
       timer: u.timerText.text,
       kills: u.killsText.text,
+      score: u.scoreText.text,
+      boxes: Object.fromEntries(
+        ['timerText', 'killsText', 'scoreText'].map((k) => {
+          const b = u[k].getBounds();
+          return [k, { left: b.left, right: b.right, top: b.top, bottom: b.bottom }];
+        }),
+      ),
       slots: u.slots.filter((s) => s.id).map((s) => ({ id: s.id, text: s.text.text, tint: s.icon.tintTopLeft })),
       positions: objs.map((o) => [o.x, o.y]),
       scroll: [u.cameras.main.scrollX, u.cameras.main.scrollY],
@@ -412,4 +431,49 @@ test('a new session after overtime starts with a normal timer and no banner', as
     timerColor: HUD.colors.text,
     bannerAlpha: 0,
   });
+});
+
+// ---------------------------------------------------------------- score (GH-32)
+
+test('the score starts at 0 and sits left of the kills, clear of the timer', async ({ page }) => {
+  await inGame(page, 'g.survivalMs = 0;');
+  const h = await hud(page);
+  expect(h.score).toBe('SCORE 0');
+  const { timerText: t, killsText: k, scoreText: s } = h.boxes;
+  expect(s.right).toBe(k.left - HUD.scoreGap);
+  expect(s.top).toBe(k.top);
+  expect(s.left).toBeGreaterThan(t.right);
+  expectWholePixels(h);
+});
+
+test('a Brute kill adds its points and survival seconds add theirs', async ({ page }) => {
+  // Hold survival time at a fixed value each frame so the score is exact.
+  await inGame(
+    page,
+    `g.events.on('preupdate', () => { if (window.__holdMs !== undefined) g.survivalMs = window.__holdMs; });
+     window.__holdMs = 30500;`,
+  );
+  await nextUiFrame(page);
+  expect((await hud(page)).score).toBe(`SCORE ${survivalPoints(30500)}`);
+  await inGame(page, `g.combat.killEnemy(g.enemies.spawnAt('brute', g.player.x + 300, g.player.y));`);
+  expect((await hud(page)).score).toBe(`SCORE ${SCORE.points.brute + survivalPoints(30500)}`);
+  // Wider text moves left so it still ends a gap before the kills.
+  await inGame(page, 'g.combat.killPoints = 123456;');
+  const h = await hud(page);
+  expect(h.boxes.scoreText.right).toBe(h.boxes.killsText.left - HUD.scoreGap);
+});
+
+test('the last HUD score equals the GameOver score', async ({ page }) => {
+  await inGame(
+    page,
+    `g.survivalMs = 65400;
+     g.combat.killEnemy(g.enemies.spawnAt('grunt', g.player.x + 300, g.player.y));
+     g.combat.damagePlayer(g.player.hp, { force: true });`,
+  );
+  await nextUiFrame(page);
+  const last = (await hud(page)).score;
+  await page.waitForFunction(() => window.__GAME__.scene.isActive('GameOver'), null, { timeout: 10000 });
+  const score = await page.evaluate(() => window.__GAME__.scene.getScene('GameOver').stats.score);
+  expect(last).toBe(`SCORE ${score}`);
+  expect(score).toBe(SCORE.points.grunt + survivalPoints(65400));
 });

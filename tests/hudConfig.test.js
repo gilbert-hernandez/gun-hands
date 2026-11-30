@@ -47,6 +47,8 @@ describe('HUD config', () => {
       HUD.barInset.y,
       HUD.labelGap,
       HUD.iconGap,
+      HUD.scoreGap,
+      ...Object.values(HUD.touch.fontSize),
       HUD.shadowOffset,
       HUD.powerupSlot,
       ...Object.values(HUD.fontSize),
@@ -55,6 +57,11 @@ describe('HUD config', () => {
       expect(Number.isInteger(n)).toBe(true);
       expect(n).toBeGreaterThan(0);
     }
+  });
+
+  it('has a score font size on desktop and touch (GH-32)', () => {
+    expect(HUD.fontSize.score).toBeGreaterThan(0);
+    expect(HUD.touch.fontSize.score).toBeGreaterThan(0);
   });
 
   it('has positive feedback timings', () => {

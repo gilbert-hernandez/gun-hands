@@ -4,6 +4,8 @@ import { ENEMIES } from '../src/config/enemies.js';
 import { scaledStats, spawnMultipliers } from '../src/enemy/scaling.js';
 import { PLAYER } from '../src/config/player.js';
 import { COMBAT } from '../src/config/combat.js';
+import { SCORE } from '../src/config/score.js';
+import { pointsForKill, survivalPoints } from '../src/score/rules.js';
 import { ignoreWindowBlur } from './support.js';
 
 // Combat (GH-6): bullet hits on enemies, contact damage, invulnerability, death into GameOver,
@@ -313,7 +315,9 @@ test('a killing hit removes the enemy that frame, plays its death animation, and
   const ev = await events(page);
   expect(ev.map((e) => e.name)).toEqual(['enemy-hit', 'enemy-killed']);
   expect(ev[0].hpLeft).toBeLessThanOrEqual(0);
-  expect(ev[1]).toMatchObject({ typeId: 'grunt', kills: 1 });
+  expect(ev[1]).toMatchObject({ typeId: 'grunt', kills: 1, points: SCORE.points.grunt });
+  // The score after the kill: the kill's points plus whole-second survival points (GH-32).
+  expect((ev[1].score - SCORE.points.grunt) % SCORE.perSecond).toBe(0);
   // Killed where it stood when the bullet arrived.
   expect(ev[1].x).toBeCloseTo(ev[0].x, 5);
   expect(ev[1].y).toBeCloseTo(ev[0].y, 5);
@@ -611,6 +615,8 @@ test('at 0 HP everything stops, player-died fires once, and GameOver shows the r
   expect(died).toHaveLength(1);
   expect(died[0]).toMatchObject({ kills: 7, level: 3 });
   expect(died[0].timeMs).toBeGreaterThan(0);
+  // GH-32: 7 Grunts before overtime plus the survival points at the death time.
+  expect(died[0].score).toBe(7 * SCORE.points.grunt + survivalPoints(died[0].timeMs));
   expect((await events(page, 'player-hit')).at(-1).hp).toBe(0);
 
   const after = await page.evaluate(() => window.__after);
@@ -622,7 +628,7 @@ test('at 0 HP everything stops, player-died fires once, and GameOver shows the r
     const scene = window.__GAME__.scene.getScene('GameOver');
     return { stats: scene.stats, text: scene.statsText?.text, ui: window.__GAME__.scene.isActive('UI') };
   });
-  expect(go.stats).toMatchObject({ timeMs: died[0].timeMs, kills: 7, level: 3 });
+  expect(go.stats).toMatchObject({ timeMs: died[0].timeMs, score: died[0].score, kills: 7, level: 3 });
   const secs = Math.floor(died[0].timeMs / 1000);
   expect(go.text).toContain(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`);
   expect(go.text).toContain('Kills  7');
@@ -641,6 +647,7 @@ test('at 0 HP everything stops, player-died fires once, and GameOver shows the r
     return { hp: scene.player.hp, dead: scene.player.dead, kills: scene.combat.kills };
   });
   expect(fresh).toEqual({ hp: PLAYER.maxHp, dead: false, kills: 0 });
+  expect(await page.evaluate(() => window.__GAME__.scene.getScene('Game').combat.killPoints)).toBe(0);
 });
 
 test('the dev G key kills the player through the death sequence', async ({ page }) => {
@@ -665,4 +672,46 @@ test('contact damage comes from the enemy, scaled at spawn (GH-13)', async ({ pa
     damage: want.contactDamage,
     hp: PLAYER.maxHp - want.contactDamage,
   });
+});
+
+// ---------------------------------------------------------------- score (GH-32)
+
+test('a Runner kill emits 10 points and the matching score (GH-32)', async ({ page }) => {
+  // One synchronous evaluate, so survival time can't move between the kill and the reads.
+  const r = await page.evaluate(() => {
+    const scene = window.__GAME__.scene.getScene('Game');
+    scene.survivalMs = 42500;
+    scene.combat.killEnemy(scene.enemies.spawnAt('runner', scene.player.x + 300, scene.player.y));
+    return { score: scene.combat.score };
+  });
+  const [kill] = await events(page, 'enemy-killed');
+  expect(kill).toMatchObject({ typeId: 'runner', points: 10, score: 10 + survivalPoints(42500) });
+  expect(r.score).toBe(kill.score);
+});
+
+test('Bomb kills add points like bullet kills (GH-32)', async ({ page }) => {
+  const idx = await spawnAt(page, 'runner', [
+    [SPAWN.x + 200, SPAWN.y],
+    [SPAWN.x + 200, SPAWN.y + 60],
+  ]);
+  const before = await page.evaluate(() => window.__GAME__.scene.getScene('Game').combat.killPoints);
+  await page.evaluate((list) => {
+    const scene = window.__GAME__.scene.getScene('Game');
+    for (const i of list) scene.combat.damageEnemy(scene.enemies.group.getChildren()[i], 9999, 0, 0, 'bomb');
+  }, idx);
+  const kills = await events(page, 'enemy-killed');
+  expect(kills.map((k) => k.points)).toEqual([10, 10]);
+  expect(await page.evaluate(() => window.__GAME__.scene.getScene('Game').combat.killPoints)).toBe(before + 20);
+});
+
+test('kills in overtime are worth more (GH-32)', async ({ page }) => {
+  await page.evaluate(() => {
+    const scene = window.__GAME__.scene.getScene('Game');
+    scene.survivalMs = 720000;
+    scene.enemies.survivalMs = 720000;
+    scene.combat.killEnemy(scene.enemies.spawnAt('brute', scene.player.x + 300, scene.player.y));
+  });
+  const [kill] = await events(page, 'enemy-killed');
+  expect(kill.points).toBe(pointsForKill('brute', 720000));
+  expect(kill.points).toBe(2 * SCORE.points.brute);
 });

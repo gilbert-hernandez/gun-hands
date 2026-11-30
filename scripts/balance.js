@@ -18,7 +18,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 console.log(`Balance: ${runs} run(s) against ${url}, cap ${maxMinutes} min`);
 console.log(`Brain ${JSON.stringify(BRAIN)}  cards ${CARD_PRIORITY.join(' > ')}`);
 
-/** @type {Array<{ timeMs: number, level: number, kills: number, capped?: boolean }>} */
+/** @type {Array<{ timeMs: number, level: number, kills: number, score: number, capped?: boolean }>} */
 const results = [];
 for (let n = 1; n <= runs; n++) {
   // A fresh page per run, so nothing carries over between runs.
@@ -33,7 +33,7 @@ for (let n = 1; n <= runs; n++) {
   writeFileSync(`balance/${stamp}-${n}.json`, JSON.stringify({ brain: BRAIN, ...summary }, null, 2));
   results.push(summary);
   console.log(
-    `  ${fmt(summary.timeMs)}  level ${summary.level}  kills ${summary.kills}${summary.capped ? '  (capped)' : ''}`,
+    `  ${fmt(summary.timeMs)}  level ${summary.level}  kills ${summary.kills}  score ${summary.score}${summary.capped ? '  (capped)' : ''}`,
   );
   console.log(`  damage taken ${JSON.stringify(summary.damageTaken)}  upgrades ${JSON.stringify(summary.upgrades)}`);
 }
@@ -60,6 +60,13 @@ console.log(`time     ${fmt(median(times)).padEnd(8)} ${fmt(Math.min(...times)).
 console.log(
   `level    ${String(median(levels)).padEnd(8)} ${String(Math.min(...levels)).padEnd(6)} ${Math.max(...levels)}`,
 );
+// Score (GH-32): Arcade's plausibility limits (GH-34) come from the max and the best score per second.
+const scores = results.map((r) => r.score);
+console.log(
+  `score    ${String(median(scores)).padEnd(8)} ${String(Math.min(...scores)).padEnd(6)} ${Math.max(...scores)}`,
+);
+const perSecond = Math.max(...results.map((r) => r.score / Math.max(1, r.timeMs / 1000)));
+console.log(`best score/s  ${perSecond.toFixed(2)}`);
 const past12 = results.filter((r) => r.timeMs > 12 * 60000).length;
 const at15 = results.filter((r) => r.capped || r.timeMs >= 15 * 60000).length;
 console.log(`past 12:00  ${past12}/${results.length}`);

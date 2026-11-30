@@ -426,19 +426,30 @@ test('Quit to Title mid-run ends the session, and the next start is clean', asyn
 
 // ---------------------------------------------------------------- game over
 
-test('GameOver shows the time, kills and level of the run', async ({ page }) => {
+test('GameOver shows the score, time, kills and level of the run', async ({ page }) => {
   await startSession(page);
   await quiet(page);
-  await inGame(page, 'g.survivalMs = 127000; g.combat.kills = 57; g.player.level = 6;');
+  // 845 kill points + 127 whole seconds × 5 = 1480 (GH-32).
+  await inGame(page, 'g.survivalMs = 127000; g.combat.kills = 57; g.combat.killPoints = 845; g.player.level = 6;');
   await dieToGameOver(page);
   const go = await page.evaluate(() => {
     const s = window.__GAME__.scene.getScene('GameOver');
-    return { text: s.statsText.text, ui: window.__GAME__.scene.isActive('UI') };
+    const b = s.statsText.getBounds();
+    return { text: s.statsText.text, top: b.top, bottom: b.bottom, ui: window.__GAME__.scene.isActive('UI') };
   });
-  expect(go.text).toContain('Time   2:07');
-  expect(go.text).toContain('Kills  57');
-  expect(go.text).toContain('Level  6');
+  expect(go.text.split('\n')).toEqual(['Score  1480', 'Time   2:07', 'Kills  57', 'Level  6']);
+  // Inside the stats band of david's panel (GH-22: 400×300 centered on panelY, band 56-214).
+  const panelTop = FLOW.gameOver.panelY - 150;
+  expect(go.top).toBeGreaterThanOrEqual(panelTop + 56);
+  expect(go.bottom).toBeLessThanOrEqual(panelTop + 214);
   expect(go.ui).toBe(false);
+});
+
+test('GameOver opened without run stats shows dashes (GH-32)', async ({ page }) => {
+  await page.evaluate(() => window.__GAME__.scene.getScene('Title').scene.start('GameOver'));
+  await page.waitForFunction(() => window.__GAME__.scene.getScene('GameOver').statsText?.active);
+  const text = await page.evaluate(() => window.__GAME__.scene.getScene('GameOver').statsText.text);
+  expect(text.split('\n')).toEqual(['Score  —', 'Time   —', 'Kills  —', 'Level  —']);
 });
 
 for (const how of ['button', 'Enter']) {

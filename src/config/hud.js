@@ -18,8 +18,10 @@ export const HUD = {
   // Gap between a bar and its text, and between a powerup icon and its countdown.
   labelGap: 8,
   iconGap: 4,
+  // Gap between the score and the kill count on the top row (GH-32): SCORE n sits left of KILLS n.
+  scoreGap: 24,
   fontFamily: 'monospace',
-  fontSize: { bar: 14, timer: 22, kills: 16, powerup: 12, banner: 18 },
+  fontSize: { bar: 14, timer: 22, kills: 16, score: 16, powerup: 12, banner: 18 },
   colors: { text: '#ffffff', level: '#facc15', shadow: '#000000' },
   // Text drop shadow offset (whole px), so text reads over bright tiles.
   shadowOffset: 1,
@@ -45,7 +47,7 @@ export const HUD = {
   // Overrides on touch devices (GH-26, see ui/layout.js).
   touch: {
     rowGap: 12,
-    fontSize: { bar: 20, timer: 26, kills: 20, powerup: 20, banner: 24 },
+    fontSize: { bar: 20, timer: 26, kills: 20, score: 20, powerup: 20, banner: 24 },
     powerupSlot: 96,
     powerupIconScale: 2,
   },

@@ -1,6 +1,7 @@
 import { COMBAT, ENEMIES } from '../config/index.js';
 import FxPool from '../fx/FxPool.js';
 import { ensureAnim } from '../fx/anims.js';
+import { pointsForKill, totalScore } from '../score/rules.js';
 
 import { ENEMY_DAMAGED, ENEMY_HIT, ENEMY_KILLED, PLAYER_DIED, PLAYER_HIT, SHIELD_BLOCKED } from './events.js';
 
@@ -43,6 +44,8 @@ export default class Combat {
     this.enemies = enemies;
     this.survivalMs = survivalMs;
     this.kills = 0;
+    /** Points from kills this session (GH-32); `score` adds the survival points. */
+    this.killPoints = 0;
     // Run-summary tallies (GH-13): kills per enemy type, and HP the player lost to each type.
     this.killsByType = perType();
     this.damageTaken = perType();
@@ -66,6 +69,11 @@ export default class Combat {
       (_p, e) => this.onContact(/** @type {Enemy} */ (e)),
       (_p, e) => this.canContact(/** @type {Enemy} */ (e)),
     );
+  }
+
+  /** The session score (GH-32): kill points plus survival points at the current survival time. */
+  get score() {
+    return totalScore(this.killPoints, this.survivalMs());
   }
 
   /**
@@ -126,7 +134,7 @@ export default class Combat {
 
   /**
    * Remove a dead enemy from play, play its type's death animation (facing the way it walked), count
-   * it, and emit `enemy-killed`. The animation is only a look: it can't hit or hurt anything.
+   * it, add its points, and emit `enemy-killed`. The animation is only a look: it can't hit or hurt anything.
    * @param {Enemy} enemy
    */
   killEnemy(enemy) {
@@ -137,7 +145,11 @@ export default class Combat {
     this.deaths.play(type.death, x, y, { flipX, tint });
     this.kills += 1;
     this.killsByType[typeId] = (this.killsByType[typeId] ?? 0) + 1;
-    this.scene.events.emit(ENEMY_KILLED, { typeId, x, y, kills: this.kills });
+    const survivalMs = this.survivalMs();
+    const points = pointsForKill(typeId, survivalMs);
+    this.killPoints += points;
+    const score = totalScore(this.killPoints, survivalMs);
+    this.scene.events.emit(ENEMY_KILLED, { typeId, x, y, kills: this.kills, points, score });
   }
 
   /**
@@ -179,8 +191,10 @@ export default class Combat {
   /** The player reached 0 HP: stop everything, emit `player-died` once, then go to GameOver. */
   playerDied() {
     if (this.stats) return;
+    const timeMs = this.survivalMs();
     const stats = {
-      timeMs: this.survivalMs(),
+      timeMs,
+      score: totalScore(this.killPoints, timeMs),
       kills: this.kills,
       level: this.player.level,
       killsByType: { ...this.killsByType },

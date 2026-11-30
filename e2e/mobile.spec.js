@@ -330,7 +330,7 @@ test('LevelUp cards are big, readable and tappable', async ({ page }) => {
   await isActive(page, 'Game');
 });
 
-test('the HUD is readable with three powerups and the pause button', async ({ page }) => {
+test('the HUD is readable with three powerups, a 6-digit score and the pause button', async ({ page }) => {
   await start(page);
   await touch.tap(1, 200, 400);
   await page.evaluate(() => {
@@ -338,11 +338,13 @@ test('the HUD is readable with three powerups and the pause button', async ({ pa
     game.player.maxHp = 200;
     game.player.hp = 200;
     game.combat.kills = 1234;
+    // A 6-digit score (GH-32): kill points plus the survival points so far.
+    game.combat.killPoints = 990000;
     for (const id of ['rapidfire', 'spread', 'shield']) game.powerups.collect(id);
   });
   await page.waitForFunction(() => window.__GAME__.scene.getScene('UI').slots.every((s) => s.text.visible));
   await frames(page);
-  const names = ['hpText', 'levelText', 'timerText', 'killsText', 'hpFrame', 'xpFrame', 'touch.pauseHit'];
+  const names = ['hpText', 'levelText', 'timerText', 'killsText', 'scoreText', 'hpFrame', 'xpFrame', 'touch.pauseHit'];
   for (const i of [0, 1, 2]) names.push(`slots.${i}.icon`, `slots.${i}.text`);
   const list = await boxes(page, 'UI', names);
   expectLaidOut(list);

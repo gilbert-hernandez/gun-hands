@@ -5,6 +5,7 @@
 /**
  * @typedef {object} RunSummary
  * @property {string} version
+ * @property {number} score the run's score (GH-32)
  * @property {number} timeMs
  * @property {number} level
  * @property {number} kills
@@ -24,6 +25,7 @@
 export function buildRunSummary(stats, version, now = new Date()) {
   return {
     version,
+    score: stats.score ?? 0,
     timeMs: Math.round(stats.timeMs),
     level: stats.level,
     kills: stats.kills,

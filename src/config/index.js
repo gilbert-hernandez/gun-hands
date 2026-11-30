@@ -13,3 +13,4 @@ export { FLOW } from './flow.js';
 export { TOUCH } from './touch.js';
 export { AUDIO } from './audio.js';
 export { JUICE } from './juice.js';
+export { SCORE } from './score.js';

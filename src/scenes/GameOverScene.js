@@ -72,7 +72,12 @@ export default class GameOverScene extends Phaser.Scene {
       .text(
         width / 2,
         gameOver.statsY,
-        [`Time   ${s ? formatTime(s.timeMs) : dash}`, `Kills  ${s ? s.kills : dash}`, `Level  ${s ? s.level : dash}`],
+        [
+          `Score  ${s && typeof s.score === 'number' ? s.score : dash}`,
+          `Time   ${s ? formatTime(s.timeMs) : dash}`,
+          `Kills  ${s ? s.kills : dash}`,
+          `Level  ${s ? s.level : dash}`,
+        ],
         { fontFamily: FLOW.fontFamily, fontSize: '22px', color: '#ffffff', align: 'left', lineSpacing: 6 },
       )
       .setOrigin(0.5);

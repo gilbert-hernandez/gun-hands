@@ -6,6 +6,10 @@ Versioning is [SemVer](https://semver.org/) 0.x until a real release. The minor 
 
 ## [Unreleased]
 
+### Added
+
+- **Score** (GH-32): every run now has a score. Kills are worth points by enemy type (Runner 10, Grunt 15, Brute 50), and from 10:00 each kill is worth more the deeper you are into overtime (×1.5 at 11:00, ×2 at 12:00). Every second alive adds 5 points. The score shows on the HUD next to the kill count and at the top of the GameOver stats. Dev run logs and `npm run balance` report it too.
+
 ## [0.3.0] - 2026-11-27
 
 Juice and balance. Hits feel punchy, runs are built to last about 10 minutes, and after 10:00 an overtime phase makes the end of a run fast and frantic. This completes M3 Art & Polish.

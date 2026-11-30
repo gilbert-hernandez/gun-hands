@@ -3,6 +3,7 @@ import { buildRunSummary, createRunLog } from '../src/util/runLog.js';
 
 const stats = {
   timeMs: 312345.6,
+  score: 9815,
   kills: 410,
   level: 11,
   killsByType: { grunt: 300, runner: 100, brute: 10 },
@@ -21,6 +22,7 @@ describe('buildRunSummary', () => {
     const s = buildRunSummary(stats, '0.2.3', new Date('2026-11-27T16:00:00Z'));
     expect(s).toEqual({
       version: '0.2.3',
+      score: 9815,
       timeMs: 312346,
       level: 11,
       kills: 410,
@@ -36,6 +38,7 @@ describe('buildRunSummary', () => {
   it('fills missing tallies with empty objects', () => {
     const s = buildRunSummary(/** @type {any} */ ({ timeMs: 1000, kills: 0, level: 1 }), 'x');
     expect([s.killsByType, s.upgrades, s.damageTaken, s.powerups]).toEqual([{}, {}, {}, {}]);
+    expect(s.score).toBe(0);
   });
 });
 

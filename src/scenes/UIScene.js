@@ -21,13 +21,14 @@ import { addSceneLabel } from './sceneLabel.js';
  * @property {number} xpNeeded
  * @property {number} survivalMs
  * @property {number} kills
+ * @property {number} score
  * @property {Partial<Record<string, number>>} active timed powerup id -> ms left
  */
 
 /** @typedef {{ icon: Phaser.GameObjects.Image, text: Phaser.GameObjects.Text, id: TimedPowerupId | null }} PowerupSlot */
 
 // The HUD overlay (GH-10), launched alongside Game. Each frame it reads the session's state from
-// the Game scene (HP, XP and level, survival time, kills, active powerups) and redraws only what
+// the Game scene (HP, XP and level, survival time, score, kills, active powerups) and redraws only what
 // changed, so it can never drift from the game. Game events drive the feedback: `player-hit`
 // flashes the HP fill and `player-leveled` pops the level label. Everything sits on whole pixels.
 export default class UIScene extends Phaser.Scene {
@@ -67,6 +68,8 @@ export default class UIScene extends Phaser.Scene {
     this.levelText.y = this.centerY(xpY, frameH, this.levelText);
     this.timerText = this.addText(0, margin, fontSize.timer);
     this.killsText = this.addText(0, margin, fontSize.kills);
+    // Score (GH-32): same row as the kills, just left of them, clear of the touch pause button below.
+    this.scoreText = this.addText(0, margin, fontSize.score);
 
     // Overtime cue (GH-13): shown once per session, when survival time reaches the overtime start.
     /** True once overtime has started this session. */
@@ -139,6 +142,7 @@ export default class UIScene extends Phaser.Scene {
       xpNeeded: p.xpNeeded,
       survivalMs: g.survivalMs,
       kills: g.combat.kills,
+      score: g.combat.score,
       active: g.powerups.active,
     };
   }
@@ -160,8 +164,10 @@ export default class UIScene extends Phaser.Scene {
     if (!this.overtime && s.survivalMs >= ENEMIES.scaling.overtime.startS * 1000) this.startOvertime();
     if (this.setTextIfChanged('timer', this.timerText, formatClock(s.survivalMs)))
       this.timerText.x = Math.round((width - this.timerText.width) / 2);
-    if (this.setTextIfChanged('kills', this.killsText, `KILLS ${s.kills}`))
-      this.killsText.x = width - HUD.margin - Math.round(this.killsText.width);
+    const killsChanged = this.setTextIfChanged('kills', this.killsText, `KILLS ${s.kills}`);
+    if (killsChanged) this.killsText.x = width - HUD.margin - Math.round(this.killsText.width);
+    if (this.setTextIfChanged('score', this.scoreText, `SCORE ${s.score}`) || killsChanged)
+      this.scoreText.x = this.killsText.x - HUD.scoreGap - Math.round(this.scoreText.width);
 
     const list = activePowerups(s.active, HUD.powerupOrder);
     this.slots.forEach((slot, i) => {

@@ -17,8 +17,9 @@ export const ENEMY_HIT = 'enemy-hit';
 export const ENEMY_DAMAGED = 'enemy-damaged';
 
 /**
- * An enemy died from damage (not emitted for far-away recycling).
- * @typedef {{ typeId: string, x: number, y: number, kills: number }} EnemyKilledEvent
+ * An enemy died from damage (not emitted for far-away recycling). `points` is what this kill was
+ * worth and `score` the session score after it (GH-32).
+ * @typedef {{ typeId: string, x: number, y: number, kills: number, points: number, score: number }} EnemyKilledEvent
  */
 export const ENEMY_KILLED = 'enemy-killed';
 
@@ -31,8 +32,8 @@ export const PLAYER_HIT = 'player-hit';
 /**
  * The player died (emitted once). GameOver receives the same stats. `killsByType` and
  * `damageTaken` (HP lost per enemy type), `upgrades` (rank per upgrade id) and `powerups` (collected per
- * id) feed the run summary (GH-13); GameOver shows only the first three.
- * @typedef {{ timeMs: number, kills: number, level: number, killsByType: Record<string, number>, damageTaken: Record<string, number>, upgrades?: Record<string, number>, powerups?: Record<string, number> }} RunStats
+ * id) feed the run summary (GH-13); GameOver shows the score (GH-32), time, kills and level.
+ * @typedef {{ timeMs: number, score: number, kills: number, level: number, killsByType: Record<string, number>, damageTaken: Record<string, number>, upgrades?: Record<string, number>, powerups?: Record<string, number> }} RunStats
  */
 export const PLAYER_DIED = 'player-died';
 
