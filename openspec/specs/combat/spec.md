@@ -134,7 +134,7 @@ The Game scene SHALL emit these events on its event emitter, with names availabl
 - `enemy-hit` when a bullet damages an enemy, with the enemy, its type, the damage, the HP left, and the hit position;
 - `enemy-killed` when an enemy dies from damage, with its type, its position, the kill count so far, the points the kill was worth, and the score after it;
 - `player-hit` when the player takes damage, with the damage, the HP left, and max HP;
-- `player-died` once when the player dies, with the run stats (survival time in ms, kills, level, score).
+- `player-died` once when the player dies, with the run stats (survival time in ms, kills, level, score, and whether a debug tool was used during the session).
 A killing hit SHALL emit `enemy-hit` before `enemy-killed`. Recycled enemies SHALL NOT emit `enemy-killed`.
 
 #### Scenario: Kill events
@@ -148,6 +148,10 @@ A killing hit SHALL emit `enemy-hit` before `enemy-killed`. Recycled enemies SHA
 #### Scenario: Player died event
 - **WHEN** the player's HP reaches 0
 - **THEN** `player-died` is emitted once with the run stats that GameOver later receives, and their score matches the score at the moment of death
+
+#### Scenario: Debug use in run stats
+- **WHEN** a debug key was pressed earlier in a development-build session and the player then dies
+- **THEN** the `player-died` run stats mark the session as having used a debug tool, and a new session starts unmarked
 
 ### Requirement: Combat numbers from configuration
 Player max HP, invulnerability time, blink period, each enemy type's contact damage and knockback speed, knockback time, hit flash time, puff pool size, and the delay before GameOver SHALL come from configuration.
