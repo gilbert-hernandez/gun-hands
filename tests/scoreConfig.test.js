@@ -18,4 +18,10 @@ describe('SCORE config', () => {
     expect(SCORE.perSecond).toBeGreaterThanOrEqual(0);
     expect(SCORE.overtime.perMinute).toBeGreaterThanOrEqual(0);
   });
+
+  it('names the Arcade game and mode as protocol slugs', () => {
+    const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+    expect(SCORE.arcade.game).toBe('gun-hands');
+    expect(SCORE.arcade.mode).toMatch(slug);
+  });
 });

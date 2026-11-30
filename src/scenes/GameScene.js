@@ -124,19 +124,22 @@ export default class GameScene extends Phaser.Scene {
         .setScrollFactor(0)
         .setDepth(100);
       // L: gain exactly the XP for the next level, through the real level-up path.
-      this.input.keyboard.on('keydown-L', () => this.xp.grantLevel());
+      this.input.keyboard.on('keydown-L', () => this.markDebugUsed() && this.xp.grantLevel());
       // G: die through the real death path. H: take 10 damage (ignores i-frames). J: full HP.
-      this.input.keyboard.on('keydown-G', () => this.combat.damagePlayer(this.player.hp, { force: true }));
-      this.input.keyboard.on('keydown-H', () => this.combat.damagePlayer(10, { force: true }));
-      this.input.keyboard.on('keydown-J', () => this.player.heal());
+      this.input.keyboard.on(
+        'keydown-G',
+        () => this.markDebugUsed() && this.combat.damagePlayer(this.player.hp, { force: true }),
+      );
+      this.input.keyboard.on('keydown-H', () => this.markDebugUsed() && this.combat.damagePlayer(10, { force: true }));
+      this.input.keyboard.on('keydown-J', () => this.markDebugUsed() && this.player.heal());
       // P: drop the next powerup (cycling through all six) in front of the player.
-      this.input.keyboard.on('keydown-P', () => this.powerups.debugDrop());
+      this.input.keyboard.on('keydown-P', () => this.markDebugUsed() && this.powerups.debugDrop());
       // K: stress test (GH-13): fill the arena to JUICE.debug.stressCount enemies and keep it full,
       // with contact damage off so the run lasts. K again goes back to the wave cap.
       // Same double-handling guard as the M key (GH-9 note): one toggle per DOM event.
       this.input.keyboard.on(
         'keydown-K',
-        oncePerKeyEvent(() => this.toggleStress()),
+        oncePerKeyEvent(() => this.markDebugUsed() && this.toggleStress()),
       );
     }
   }
@@ -150,6 +153,15 @@ export default class GameScene extends Phaser.Scene {
     this.pauseOpen = true;
     this.scene.pause();
     this.scene.launch('Pause');
+  }
+
+  /**
+   * Dev builds (GH-33): note that a debug tool was used this session, so its score isn't recorded.
+   * Returns true so key handlers can chain `this.markDebugUsed() && action()`.
+   */
+  markDebugUsed() {
+    this.combat.debugUsed = true;
+    return true;
   }
 
   /** Dev K key (GH-13): turn the stress test on or off. */

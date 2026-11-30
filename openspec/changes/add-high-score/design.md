@@ -56,7 +56,7 @@ The balance bot plays without debug keys, so its runs would be recorded; that's 
 ### 5. Displays
 
 - **Title:** `HIGH SCORE n` in `#facc15`, centered at `FLOW.title.highScoreY` (desktop 350, between Start at 286 and the hint at 400; touch 360, above the touch hint at 412), size `highScoreSize` (18, touch 22). Hidden (not created) when `loadHighScore()` is null. Exact y values are checked against screenshots on both layouts at implementation and may move a few px.
-- **GameOver:** `NEW HIGH SCORE!` in `#facc15`, bold, at `FLOW.gameOver.newBestY` (321: the gap between the stats block, about 202–308, and the panel's stats-band bottom at 334), size 16. A short scale pulse tween so it reads as an event. Shown only when `isNew`. On touch the buttons are already below the panel, so the same y works.
+- **GameOver:** `NEW HIGH SCORE!` in `#facc15`, bold, at `FLOW.gameOver.newBest.y` (322), size 16. Measured at implementation, the four stats lines are 126 px tall (192–318 at the old `statsY` 255), so there was no room below them; `statsY` moved up to 241 (stats 178–304, still below the title and inside the band, which starts at 176) and the banner sits at 313–331 at its largest pulse, above the band's bottom at 334. An e2e check compares the real text bounds. A short scale pulse tween so it reads as an event. Shown only when `isNew`. On touch the buttons are already below the panel, so the same y works.
 - Numbers are plain integers, matching the HUD's `SCORE n` and GameOver's `Score` line.
 
 ### 6. Failure handling

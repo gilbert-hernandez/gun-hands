@@ -33,7 +33,8 @@ export const PLAYER_HIT = 'player-hit';
  * The player died (emitted once). GameOver receives the same stats. `killsByType` and
  * `damageTaken` (HP lost per enemy type), `upgrades` (rank per upgrade id) and `powerups` (collected per
  * id) feed the run summary (GH-13); GameOver shows the score (GH-32), time, kills and level.
- * @typedef {{ timeMs: number, score: number, kills: number, level: number, killsByType: Record<string, number>, damageTaken: Record<string, number>, upgrades?: Record<string, number>, powerups?: Record<string, number> }} RunStats
+ * `debugUsed` is true when a dev debug tool was used this session; such runs aren't recorded (GH-33).
+ * @typedef {{ timeMs: number, score: number, kills: number, level: number, debugUsed?: boolean, killsByType: Record<string, number>, damageTaken: Record<string, number>, upgrades?: Record<string, number>, powerups?: Record<string, number> }} RunStats
  */
 export const PLAYER_DIED = 'player-died';
 

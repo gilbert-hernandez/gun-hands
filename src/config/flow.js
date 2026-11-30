@@ -26,7 +26,11 @@ export const FLOW = {
     placeholderFill: 0x111827,
     // Build version label (GH-24), anchored by its bottom-left corner. Dimmer than the hint.
     version: { x: 8, y: 532, fontSize: '12px', color: '#6b7280' },
-    touch: { hintY: 412, hintSize: 20 },
+    // Saved best (GH-33), between Start and the hint; not shown when there is none.
+    highScoreY: 350,
+    highScoreSize: 18,
+    highScoreColor: '#facc15',
+    touch: { hintY: 412, hintSize: 20, highScoreY: 362, highScoreSize: 22 },
   },
   pause: {
     // Esc is ignored this long after the overlay opens (covers a doubled or held keydown).
@@ -44,8 +48,11 @@ export const FLOW = {
     panelY: 270,
     titleY: 156,
     titleSize: 32,
-    statsY: 255,
+    // Stats (4 lines, about 126 px tall) moved up 14 px for the GH-33 banner below them.
+    statsY: 241,
     buttonsY: 377,
+    // "NEW HIGH SCORE!" (GH-33): below the stats (178-304), above the band's bottom at 334; a short pulse on show.
+    newBest: { y: 322, size: 16, color: '#facc15', pulseScale: 1.15, pulseMs: 500 },
     // Horizontal gap between Restart and Title.
     buttonGap: 24,
     // Two touch buttons don't fit inside the panel, so they go below it.

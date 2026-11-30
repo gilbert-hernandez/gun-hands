@@ -23,7 +23,8 @@ describe('FLOW config', () => {
   it('lays each screen out on screen, top to bottom, in whole pixels', () => {
     const { title, pause, gameOver } = FLOW;
     for (const ys of [
-      [title.logoY, title.startY, title.hintY],
+      [title.logoY, title.startY, title.highScoreY, title.hintY],
+      [title.touch.highScoreY, title.touch.hintY],
       [pause.titleY, pause.resumeY, pause.quitY],
       [gameOver.titleY, gameOver.statsY, gameOver.buttonsY],
     ]) {
@@ -56,6 +57,26 @@ describe('FLOW config', () => {
     expect(statsY).toBeGreaterThan(top + 56);
     expect(statsY).toBeLessThan(top + 214);
     expect(buttonsY - button.frameHeight / 2).toBeGreaterThanOrEqual(top + 214);
+  });
+
+  it('keeps the high score line clear of Start and the hint on both layouts (GH-33)', () => {
+    const button = asset(FLOW.keys.button);
+    for (const touch of [false, true]) {
+      const t = touch ? { ...FLOW.title, ...FLOW.title.touch } : FLOW.title;
+      const scale = touch ? FLOW.button.touch.scale : FLOW.button.scale;
+      expect(t.highScoreY - t.highScoreSize / 2, `touch ${touch}`).toBeGreaterThan(
+        t.startY + (button.frameHeight * scale) / 2,
+      );
+      expect(t.highScoreY + t.highScoreSize / 2, `touch ${touch}`).toBeLessThan(t.hintY - t.hintSize / 2);
+    }
+  });
+
+  it('puts NEW HIGH SCORE! below the stats, inside the stats band (GH-33)', () => {
+    const panel = asset(FLOW.keys.gameOverPanel);
+    const { panelY, statsY, newBest } = FLOW.gameOver;
+    const top = panelY - panel.frameHeight / 2;
+    expect(newBest.y).toBeGreaterThan(statsY);
+    expect(newBest.y + (newBest.size * newBest.pulseScale) / 2).toBeLessThanOrEqual(top + 214);
   });
 
   it('keeps the Pause buttons from overlapping', () => {

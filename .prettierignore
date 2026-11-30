@@ -15,3 +15,5 @@ src/assets/maps/
 assets-src/sfx/
 # SFX pack files (GH-28) as exported by Arcade /sfx; sounds.json is reference data.
 src/assets/sfx/
+# Arcade Scores v1 client (GH-33), copied unchanged from the Arcade repo; never reformat it.
+src/score/arcadeScores.js

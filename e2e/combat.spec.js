@@ -613,7 +613,7 @@ test('at 0 HP everything stops, player-died fires once, and GameOver shows the r
 
   const died = await events(page, 'player-died');
   expect(died).toHaveLength(1);
-  expect(died[0]).toMatchObject({ kills: 7, level: 3 });
+  expect(died[0]).toMatchObject({ kills: 7, level: 3, debugUsed: false });
   expect(died[0].timeMs).toBeGreaterThan(0);
   // GH-32: 7 Grunts before overtime plus the survival points at the death time.
   expect(died[0].score).toBe(7 * SCORE.points.grunt + survivalPoints(died[0].timeMs));
@@ -655,7 +655,28 @@ test('the dev G key kills the player through the death sequence', async ({ page 
   await waitEvents(page, 'player-died');
   expect((await player(page)).dead).toBe(true);
   await page.waitForFunction(() => window.__GAME__.scene.isActive('GameOver'), null, { timeout: 10000 });
-  expect(await events(page, 'player-died')).toHaveLength(1);
+  const died = await events(page, 'player-died');
+  expect(died).toHaveLength(1);
+  // GH-33: G is a debug tool, so the run is marked and won't be recorded as a score.
+  expect(died[0].debugUsed).toBe(true);
+});
+
+test('a debug key marks the session in the run stats; a restarted session is unmarked (GH-33)', async ({ page }) => {
+  await page.keyboard.press('KeyP');
+  expect(await page.evaluate(() => window.__GAME__.scene.getScene('Game').combat.debugUsed)).toBe(true);
+  await page.evaluate(() => {
+    const { combat, player } = window.__GAME__.scene.getScene('Game');
+    combat.damagePlayer(player.hp, { force: true });
+  });
+  await waitEvents(page, 'player-died');
+  expect((await events(page, 'player-died'))[0].debugUsed).toBe(true);
+  await page.waitForFunction(() => window.__GAME__.scene.getScene('GameOver')?.ready);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => {
+    const g = window.__GAME__.scene.getScene('Game');
+    return window.__GAME__.scene.isActive('Game') && g?.combat && !g.player.dead;
+  });
+  expect(await page.evaluate(() => window.__GAME__.scene.getScene('Game').combat.debugUsed)).toBe(false);
 });
 
 test('contact damage comes from the enemy, scaled at spawn (GH-13)', async ({ page }) => {

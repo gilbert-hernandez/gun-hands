@@ -9,4 +9,8 @@ export const SCORE = {
   // In overtime, kill points are multiplied by 1 + perMinute × minutes past the overtime start
   // (fractional minutes), then rounded down.
   overtime: { perMinute: 0.5 },
+  // Arcade Scores v1 (GH-33): the catalog slug and the mode the best is kept under. The contract
+  // says one-mode games use `default`; a scoring change that makes old scores incomparable gets a
+  // new mode name rather than reusing this one.
+  arcade: { game: 'gun-hands', mode: 'default' },
 };

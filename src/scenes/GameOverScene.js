@@ -8,12 +8,14 @@ import { pickLayout } from '../ui/layout.js';
 import { addSceneLabel } from './sceneLabel.js';
 import { bindMuteKey } from '../audio/muteKey.js';
 import { buildRunSummary, createRunLog } from '../util/runLog.js';
+import { recordRun } from '../score/highScore.js';
 
 /** @typedef {import('../combat/events.js').RunStats} RunStats */
 
 // The GameOver screen (GH-11): the run stats Combat starts it with (GH-6) on the GameOver panel,
 // with Restart (button or Enter: a new session straight away) and Title (button or Esc). All input
 // waits for an input delay, so keys or clicks held at the moment of death can't skip the screen.
+// Each run is recorded once as a high score (GH-33); a new best shows "NEW HIGH SCORE!".
 export default class GameOverScene extends Phaser.Scene {
   constructor() {
     super('GameOver');
@@ -42,6 +44,8 @@ export default class GameOverScene extends Phaser.Scene {
     // M toggles sound effects (GH-29).
     bindMuteKey(this);
     this.logRun();
+    /** The high-score result for this run (GH-33), or null when it wasn't recorded. */
+    this.highScore = recordRun(this.stats);
     const { width } = DISPLAY;
     const { keys } = FLOW;
     const touch = useTouchWording(this);
@@ -81,6 +85,21 @@ export default class GameOverScene extends Phaser.Scene {
         { fontFamily: FLOW.fontFamily, fontSize: '22px', color: '#ffffff', align: 'left', lineSpacing: 6 },
       )
       .setOrigin(0.5);
+
+    /** @type {Phaser.GameObjects.Text | null} */
+    this.newBestText = null;
+    if (this.highScore?.isNew) {
+      const nb = gameOver.newBest;
+      this.newBestText = this.add
+        .text(width / 2, nb.y, 'NEW HIGH SCORE!', {
+          fontFamily: FLOW.fontFamily,
+          fontSize: `${nb.size}px`,
+          color: nb.color,
+          fontStyle: 'bold',
+        })
+        .setOrigin(0.5);
+      this.tweens.add({ targets: this.newBestText, scale: nb.pulseScale, duration: nb.pulseMs / 2, yoyo: true });
+    }
 
     const offset = (this.textures.getFrame(keys.button).width * buttonScale + gameOver.buttonGap) / 2;
     this.restartButton = new Button(this, width / 2 - offset, gameOver.buttonsY, 'RESTART', () => this.restart());

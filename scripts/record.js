@@ -50,6 +50,8 @@ await page.waitForFunction(() => window.__GAME__?.scene.getScene('Game')?.player
 await page.evaluate((floor) => {
   const scene = window.__GAME__.scene.getScene('Game');
   const { combat, player } = scene;
+  // A scripted run with capped damage isn't a real score (GH-33).
+  scene.markDebugUsed();
   const damage = combat.damagePlayer;
   window.__realDamage = damage;
   combat.damagePlayer = (amount, opts) => damage.call(combat, Math.max(0, Math.min(amount, player.hp - floor)), opts);

@@ -39,6 +39,8 @@ export default class Combat {
     this.runExtras = runExtras;
     /** Dev stress test (GH-13): contact never hurts the player while true. */
     this.godMode = false;
+    /** Dev builds (GH-33): a debug tool was used this session, so the run isn't recorded as a score. */
+    this.debugUsed = false;
     this.shielded = shielded;
     this.player = player;
     this.enemies = enemies;
@@ -199,6 +201,7 @@ export default class Combat {
       level: this.player.level,
       killsByType: { ...this.killsByType },
       damageTaken: { ...this.damageTaken },
+      debugUsed: this.debugUsed,
       ...this.runExtras(),
     };
     this.stats = stats;
