@@ -6,6 +6,10 @@ Versioning is [SemVer](https://semver.org/) 0.x until a real release. The minor 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+High scores. Every run is scored, your best is saved and shown on the title screen, and on the Arcade site each run feeds the shared leaderboards.
+
 ### Added
 
 - **Score** (GH-32): every run now has a score. Kills are worth points by enemy type (Runner 10, Grunt 15, Brute 50), and from 10:00 each kill is worth more the deeper you are into overtime (×1.5 at 11:00, ×2 at 12:00). Every second alive adds 5 points. The score shows on the HUD next to the kill count and at the top of the GameOver stats. Dev run logs and `npm run balance` report it too.
@@ -124,7 +128,8 @@ The first tagged version. Milestones M1 Core and M2 Progression are complete, so
 - No sound or music.
 - Not deployed yet. GH-14 deploys the demo to gunhands.hernandez.solutions.
 
-[Unreleased]: https://github.com/gilbert-hernandez/gun-hands/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/gilbert-hernandez/gun-hands/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/gilbert-hernandez/gun-hands/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/gilbert-hernandez/gun-hands/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/gilbert-hernandez/gun-hands/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/gilbert-hernandez/gun-hands/compare/v0.2.1...v0.2.2
